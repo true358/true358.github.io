@@ -23,21 +23,25 @@
       --bg-board: #111115;       /* メインの黒いボード背景 */
       --border-color: #24242e;   /* 境界線の色 */
       --accent-green: #d2f83d;   /* 見出し・ボタンのアクセント黄緑 */
-      --accent-cyan: #38bdf8;    /* 拍手ボタンの水色 */
+      --accent-cyan: #38bdf8;    /* アクセント水色（シアン） */
       --text-main: #eeeeee;
       --text-sub: #d4d9dc;       /* 灰色の文字色 */
       --badge-bg: #565568;
-      
-      --btn-gray: #565568;
-      --btn-purple: #7e22ce;
-      --btn-purple-hover: #9333ea;
-      --neon-pink: #ff2bd6;
+      --slash-purple-start: #7e22ce;
+      --slash-purple-end: #3b0764;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a:focus:not(:focus-visible),
+    button:focus:not(:focus-visible),
+    .back-to-top:focus:not(:focus-visible) {
+      outline: none;
     }
 
     html {
@@ -46,7 +50,7 @@
 
     body {
       background-color: #8b8e9b;
-      background-image: url('images/bg.webp'); /* WebP背景画像 */
+      background-image: url('images/bg.webp');
       background-repeat: repeat;
       background-position: center top;
       background-attachment: fixed;
@@ -88,7 +92,6 @@
       align-items: center;
     }
 
-    /* タイトルエリア */
     .title-group {
       display: flex;
       flex-direction: column;
@@ -104,6 +107,8 @@
 
     .site-title a {
       color: #fff;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .site-subtitle {
@@ -114,7 +119,6 @@
       letter-spacing: 0.03em;
     }
 
-    /* PCナビゲーション */
     .pc-nav {
       display: flex;
       gap: 16px;
@@ -142,7 +146,6 @@
       opacity: 1;
     }
 
-    /* スマホ用メニューボタン（三本線のまま） */
     .menu-trigger {
       display: none;
       flex-direction: column;
@@ -160,7 +163,6 @@
       background-color: #ff4a5a;
     }
 
-    /* スマホ用展開メニュー（上からぬるっとスライド展開） */
     .mobile-menu {
       position: absolute;
       top: 100%;
@@ -250,140 +252,970 @@
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       overflow: hidden;
-      padding: 56px 44px 70px;
-      text-align: center;
+      padding: 36px 0 84px; /* 下余白を少し広げてゆとりを確保 */
     }
 
-    /* ページ大見出し */
+    /* ============================================================
+       マイルーム風 3レイヤービジュアル ＋ BGMプレイヤーエリア
+       ============================================================ */
+    .room-hero-section {
+      position: relative;
+      width: 100%;
+    }
+
+    /* 左上の黒い隙間に出す「BG制作中」表記（背景画像が読み込まれると自動で消去） */
+    .bg-wip-notice {
+      position: absolute;
+      top: -12px;
+      left: 24px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1;
+      color: rgba(212, 217, 220, 0.58);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bg-wip-notice,
+    .bg-wip-notice span {
+      cursor: url('images/cursor_default.png') 0 0, auto !important;
+    }
+
+    .bg-wip-notice svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    /* 上下の斜め紫帯フレーム */
+    .room-slash-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 500;
+      background: linear-gradient(90deg, #6d28d9 0%, #9333ea 50%, #581c87 100%);
+      clip-path: polygon(0 6%, 100% 0%, 100% 94%, 0 100%);
+      padding: 12px 0;
+      overflow: hidden;
+    }
+
+    /* 3レイヤーが収まる内側のステージ */
+    .room-scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 30% 45%, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(circle at 78% 35%, rgba(168, 85, 247, 0.22), transparent 55%),
+        linear-gradient(135deg, #1b2236 0%, #26314a 52%, #1a1f30 100%);
+      clip-path: polygon(0 6%, 100% 0%, 100% 94%, 0 100%);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .room-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* レイヤー1：背景デスク画像 */
+    .room-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* レイヤー2：右側キャラクタ（曲調で揺れ方が変化・少し右寄りへ微調整） */
+    .room-chara-wrap {
+      position: absolute;
+      right: -3.5%;
+      bottom: -8%;
+      width: 56%;
+      height: 118%;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: center bottom;
+      will-change: transform;
+    }
+
+    .room-chara-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(23, 42, 94, 0.62));
+    }
+
+    /* コーヒーカップのほわほわ湯気（キャラと同キャンバスサイズの透過WebPを2枚時間差でループ） */
+    .room-steam-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transform-origin: 20% 66%;
+      will-change: transform, opacity;
+    }
+
+    .room-steam-1 {
+      animation: softSteamFloat 4.8s ease-in-out infinite;
+    }
+
+    .room-steam-2 {
+      animation: softSteamFloat 4.8s ease-in-out infinite 2.4s;
+    }
+
+    @keyframes softSteamFloat {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 6px) scale(0.95);
+      }
+      25% {
+        opacity: 0.78;
+        transform: translate(-2px, -3px) scale(1);
+      }
+      60% {
+        opacity: 0.55;
+        transform: translate(3px, -13px) scale(1.04);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-1px, -22px) scale(1.08);
+      }
+    }
+
+    .room-chara-placeholder {
+      width: 80%;
+      height: 74%;
+      margin-bottom: 10%;
+      border-radius: 16px;
+      border: 2px dashed rgba(210, 248, 61, 0.55);
+      background: rgba(17, 17, 25, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--accent-green);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(8, 18, 46, 0.48);
+    }
+
+    .room-chara-placeholder .mood-chip {
+      font-size: 0.76rem;
+      color: #0b1920;
+      background: #44c4d8;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* --- キャラクタのモーション定義（曲調別） --- */
+    .room-chara-wrap[data-mood="idle"] {
+      animation: charaIdle 4.6s ease-in-out infinite;
+    }
+
+    .room-chara-wrap[data-mood="chill"] {
+      animation: charaChill 2.7s ease-in-out infinite;
+    }
+
+    .room-chara-wrap[data-mood="upbeat"] {
+      animation: charaUpbeat 0.96s cubic-bezier(0.36, 0, 0.66, 1) infinite;
+    }
+
+    .room-chara-wrap[data-mood="calm"] {
+      animation: charaCalm 3.8s ease-in-out infinite;
+    }
+
+    @keyframes charaIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(0.25deg); }
+    }
+
+    @keyframes charaChill {
+      0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+      25% { transform: translateY(-5px) rotate(0deg); }
+      50% { transform: translateY(1px) rotate(1.2deg); }
+      75% { transform: translateY(-4px) rotate(0deg); }
+    }
+
+    @keyframes charaUpbeat {
+      0%, 100% { transform: translateY(0px) scale(1, 1) rotate(-0.8deg); }
+      25% { transform: translateY(-9px) scale(0.99, 1.015) rotate(0.9deg); }
+      50% { transform: translateY(1px) scale(1.01, 0.99) rotate(0.5deg); }
+      75% { transform: translateY(-7px) scale(0.995, 1.01) rotate(-0.9deg); }
+    }
+
+    @keyframes charaCalm {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-6px) translateX(-2px); }
+    }
+
+    /* レイヤー3：左下スピーカー（タップでBGMプレイヤーを開閉・ひと回り拡大） */
+    .room-speaker-btn {
+      position: absolute;
+      left: 7.5%;
+      bottom: 7%;
+      width: 19.5%;
+      aspect-ratio: 1 / 1.05;
+      z-index: 5;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center bottom;
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .room-speaker-btn:hover {
+      transform: scale(1.04);
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.72));
+    }
+
+    .room-speaker-btn:active {
+      transform: scale(0.97);
+    }
+
+    .speaker-ping {
+      position: absolute;
+      inset: -4px;
+      border-radius: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      animation: speakerPulse 2.8s ease-out infinite;
+    }
+
+    .room-speaker-btn.is-open .speaker-ping,
+    .room-speaker-btn.is-playing .speaker-ping {
+      animation: none;
+      opacity: 0;
+    }
+
+    @keyframes speakerPulse {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      70% { transform: scale(1.1); opacity: 0; }
+      100% { transform: scale(1.1); opacity: 0; }
+    }
+
+    .room-speaker-btn.is-playing {
+      animation: speakerBounce 0.62s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+    }
+
+    @keyframes speakerBounce {
+      0%, 100% { transform: scale(1, 1); }
+      35% { transform: scale(1.035, 0.975); }
+      65% { transform: scale(0.985, 1.025); }
+    }
+
+    .speaker-notes {
+      position: absolute;
+      top: -14px;
+      right: -8px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .room-speaker-btn.is-playing .speaker-notes {
+      opacity: 1;
+    }
+
+    .speaker-note {
+      position: absolute;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      text-shadow: 0 0 6px rgba(210, 248, 61, 0.75);
+      animation: floatNote 1.8s ease-out infinite;
+    }
+
+    .speaker-note:nth-child(2) {
+      right: 12px;
+      font-size: 0.85rem;
+      color: #44c4d8;
+      text-shadow: 0 0 6px rgba(68, 196, 216, 0.75);
+      animation-delay: 0.9s;
+    }
+
+    @keyframes floatNote {
+      0% { transform: translate(0, 6px) scale(0.8); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(8px, -22px) scale(1.1); opacity: 0; }
+    }
+
+    .room-speaker-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* OFF時は真っ暗画面、ON（再生中）時は01と02を2秒間隔（計4秒ループ）でパキッと切り替え */
+    .speaker-img-off {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    .speaker-img-on-1,
+    .speaker-img-on-2 {
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .speaker-img-on-2 {
+      z-index: 3;
+    }
+
+    .room-speaker-btn.is-playing .speaker-img-on-1 {
+      opacity: 1;
+    }
+
+    .room-speaker-btn.is-playing .speaker-img-on-2 {
+      animation: speakerFrameToggle 2s steps(1, end) infinite;
+    }
+
+    @keyframes speakerFrameToggle {
+      0%   { opacity: 0; }
+      50%  { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    .speaker-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: rgba(13, 18, 24, 0.92);
+      border: 2px solid var(--accent-green);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      padding: 6px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .room-speaker-btn.is-playing .speaker-placeholder {
+      border-color: #44c4d8;
+      box-shadow: 0 0 14px rgba(68, 196, 216, 0.55);
+    }
+
+    .speaker-placeholder .sp-sub {
+      font-size: 0.72rem;
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       BGMプレイヤーUI（モック準拠・純CSS＋SVG）
+       ============================================================ */
+    .bgm-player-slot {
+      position: absolute;
+      top: 10%;
+      left: 2.8%;
+      width: 49%;
+      max-width: 490px;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.96);
+      transform-origin: 24% 100%;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.32s ease;
+    }
+
+    .bgm-player-slot.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* プレイヤー外装：暗い紺色のタイトなドロップシャドウ */
+    .bgm-player {
+      position: relative;
+      border-radius: 14px;
+      padding: 10px 11px 9px;
+      background: linear-gradient(180deg, #e7edf2 0%, #cdd6df 50%, #b7c3cf 100%);
+      border: 2px solid #556372;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -2px 3px rgba(52, 66, 80, 0.45),
+        0 3px 9px rgba(4, 26, 87, 0.62);
+      color: #093744;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 液晶内の選択不可テキストはI字ではなくサイト共通の通常カーソルに統一 */
+    .player-lcd span {
+      cursor: url('images/cursor_default.png') 0 0, auto !important;
+    }
+
+    .player-lcd {
+      position: relative;
+      border-radius: 8px;
+      padding: 10px 13px 8px;
+      background: linear-gradient(180deg, #2fb1c7 0%, #46c6da 46%, #31abc0 100%);
+      border: 1.5px solid #135969;
+      box-shadow:
+        inset 0 3px 8px rgba(4, 52, 64, 0.45),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.25),
+        0 1px 0 rgba(255, 255, 255, 0.78);
+    }
+
+    .lcd-top-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+
+    /* 左上：濃ティール枠＋シアンの単一♫マーク */
+    .lcd-icon-box {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 2px;
+      background: #043b48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #46c6da;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .lcd-icon-box svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    /* 中央：曲名＆クレジット（はみ出し時のみ自動で往復スクロール） */
+    .lcd-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lcd-title,
+    .lcd-artist {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .lcd-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #03303b;
+      line-height: 1.24;
+      letter-spacing: 0.02em;
+    }
+
+    .lcd-artist {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0d6a7d;
+      line-height: 1.32;
+      margin-top: 2px;
+    }
+
+    .lcd-marquee-inner {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    .lcd-marquee-inner.is-scrolling {
+      animation: lcdMarquee var(--marquee-duration, 9s) ease-in-out infinite;
+    }
+
+    @keyframes lcdMarquee {
+      0%, 16% { transform: translateX(0); }
+      46%, 64% { transform: translateX(var(--marquee-shift, 0px)); }
+      92%, 100% { transform: translateX(0); }
+    }
+
+    /* 右上：8本ブロック型イコライザー */
+    .lcd-eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 36px;
+      padding-bottom: 1px;
+      flex-shrink: 0;
+    }
+
+    .eq-col {
+      width: 8px;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .eq-bar {
+      width: 100%;
+      height: 22%;
+      background-image: repeating-linear-gradient(
+        to top,
+        #043945 0px,
+        #043945 3px,
+        transparent 3px,
+        transparent 4.5px
+      );
+      transition: height 0.16s ease;
+    }
+
+    .bgm-player:not(.is-playing) .eq-col:nth-child(1) .eq-bar { height: 28%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(2) .eq-bar { height: 92%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(3) .eq-bar { height: 50%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(4) .eq-bar { height: 80%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(5) .eq-bar { height: 50%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(6) .eq-bar { height: 38%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(7) .eq-bar { height: 50%; }
+    .bgm-player:not(.is-playing) .eq-col:nth-child(8) .eq-bar { height: 70%; }
+
+    .bgm-player.is-playing .eq-col:nth-child(1) .eq-bar { animation: eqBounce 0.72s steps(6, end) infinite; }
+    .bgm-player.is-playing .eq-col:nth-child(2) .eq-bar { animation: eqBounce 0.56s steps(8, end) infinite 0.12s; }
+    .bgm-player.is-playing .eq-col:nth-child(3) .eq-bar { animation: eqBounce 0.68s steps(7, end) infinite 0.28s; }
+    .bgm-player.is-playing .eq-col:nth-child(4) .eq-bar { animation: eqBounce 0.52s steps(8, end) infinite 0.06s; }
+    .bgm-player.is-playing .eq-col:nth-child(5) .eq-bar { animation: eqBounce 0.64s steps(6, end) infinite 0.34s; }
+    .bgm-player.is-playing .eq-col:nth-child(6) .eq-bar { animation: eqBounce 0.76s steps(7, end) infinite 0.18s; }
+    .bgm-player.is-playing .eq-col:nth-child(7) .eq-bar { animation: eqBounce 0.60s steps(6, end) infinite 0.4s; }
+    .bgm-player.is-playing .eq-col:nth-child(8) .eq-bar { animation: eqBounce 0.58s steps(8, end) infinite 0.22s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 22%; }
+      25% { height: 88%; }
+      50% { height: 42%; }
+      75% { height: 98%; }
+    }
+
+    /* 液晶内シークバー */
+    .lcd-seek-wrap {
+      position: relative;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      cursor: url('images/cursor_pointer.png') 6 0, pointer !important;
+      touch-action: none;
+    }
+
+    .lcd-seek-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(4, 59, 72, 0.32);
+    }
+
+    .lcd-seek-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #043e4c;
+    }
+
+    .lcd-seek-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #043e4c;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .lcd-seek-wrap:hover .lcd-seek-thumb {
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .lcd-time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #043642;
+      line-height: 1.1;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 下段：操作パネル */
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 8px 0 6px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #dde4eb 0%, #c6d0da 100%);
+      border: 1.5px solid #6b7886;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.65);
+      flex: 1 1 124px;
+      min-width: 102px;
+    }
+
+    .vol-mute-btn {
+      background: none;
+      border: none;
+      color: #323c46;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+
+    .vol-mute-btn:hover {
+      opacity: 0.7;
+    }
+
+    .vol-mute-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .vol-slider-wrap {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: url('images/cursor_pointer.png') 6 0, pointer !important;
+      touch-action: none;
+    }
+
+    .vol-track {
+      position: relative;
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2f3842 0%, #444f5c 100%);
+      border: 1px solid #3f4b57;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .vol-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #6be1f2 0%, #2eb0c6 100%);
+    }
+
+    .vol-thumb {
+      position: absolute;
+      top: 50%;
+      left: 25%;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #eef3f7 0%, #b9c5d1 100%);
+      border: 1.5px solid #596775;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #eef3f7 0%, #c8d2dc 100%);
+      border: 1.5px solid #606e7c;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.92),
+        0 1px 2px rgba(0, 0, 0, 0.25);
+      color: #36404a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .ctrl-btn.ctrl-play {
+      width: 42px;
+      height: 38px;
+      margin: -4px 0;
+      border-radius: 7px;
+    }
+
+    .ctrl-btn.ctrl-play svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .close-player-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #56d0e3 0%, #2ea9bf 100%);
+      border: 1.5px solid #2b6f7e;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        0 1px 2px rgba(0, 0, 0, 0.25);
+      color: #09596b;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .close-player-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .close-player-btn:active {
+      transform: translateY(1px);
+    }
+
+    .close-x-box {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid #0b6376;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    /* ============================================================
+       プロフィールエリア（PC・スマホ共通2カラム整列）
+       ============================================================ */
+    .profile-body {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 40px 0;
+    }
+
     .about-main-title {
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 36px;
-      letter-spacing: 0.06em;
+      text-align: center;
+      margin-bottom: 34px;
+      letter-spacing: 0.05em;
     }
 
     .about-main-title .accent {
       color: var(--accent-green);
     }
 
-    /* 円形プロフィールアイコン */
-    .profile-avatar-wrap {
-      width: 145px;
-      height: 145px;
-      margin: 0 auto 36px;
-      border-radius: 50%;
-      border: 3.5px solid #ffffff;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
-      background: #181822;
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
-    .profile-avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .profile-row {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      align-items: start;
+      column-gap: 20px;
     }
 
-    /* セクションブロック */
-    .about-sec {
-      margin-bottom: 40px;
+    .profile-row.row-sns {
+      align-items: center;
     }
 
-    /* プロフィール項目間の下余白を等しくコンパクト（24px）にするクラス */
-    .about-sec.about-sec-compact {
-      margin-bottom: 24px;
-    }
-
-    .about-sec:last-child {
-      margin-bottom: 0;
-    }
-
-    /* 各項目の黄緑見出しラベル */
-    .about-label {
-      font-size: 1.18rem;
+    /* 見出し枠：高さを基準に右側1行目の文字中心と一致させる */
+    .profile-heading {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 34px;
+      border: 1.5px solid var(--accent-green);
+      border-radius: 4px;
+      color: #ffffff;
+      font-size: 0.98rem;
       font-weight: 700;
-      color: var(--accent-green);
-      margin-bottom: 8px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      background: rgba(0, 0, 0, 0.35);
+      margin-top: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    /* 文字数の多い見出しを少し小さくするスタイル */
-    .about-label-sm {
-      font-size: 1.05rem;
+    /* Name / Tools / SNS の枠色をシアンに統一 */
+    .profile-heading.heading-cyan {
+      border-color: var(--accent-cyan);
     }
 
-    /* 各項目の本文 */
-    .about-desc {
-      font-size: 1.02rem;
+    .profile-content {
+      font-size: 1rem;
       color: var(--text-main);
-      line-height: 1.85;
-    }
-
-    .about-desc-sub {
-      color: var(--text-sub);
-    }
-
-    /* 文字の高さに揃えたスクエア bullet */
-    .square-bullet {
-      display: inline-block;
-      width: 0.82em;
-      height: 0.82em;
-      background-color: var(--text-sub);
-      margin-right: 6px;
-      vertical-align: -0.06em;
-    }
-
-    /* AI学習禁止の注記ブロック（実線枠） */
-    .ai-warning-box {
-      margin: 40px auto;
-      padding: 18px 24px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid #38384a;
-      border-radius: 6px;
-      max-width: 560px;
-      font-size: 0.95rem;
-      color: var(--text-sub);
       line-height: 1.75;
+      min-width: 0;
     }
 
-    /* PCブラウザ版：SNSボタングリッド */
-    .sns-btn-container {
+    /* Nameの1行目「トゥルー」をバッジ（高さ34px）と完全中央揃え */
+    .profile-name {
+      display: flex;
+      align-items: center;
+      min-height: 34px;
+      line-height: 1;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* Tools / ご依頼の1行目の文字中心をバッジ（高さ34px）の中心へ揃える */
+    .profile-row.row-text .profile-content {
+      padding-top: calc((34px - 1.75em) / 2);
+    }
+
+    .profile-tools {
+      font-size: 0.98rem;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+
+    /* SNSアイコン画像リンク群 */
+    .sns-icon-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .img-link-btn {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      gap: 16px;
-      max-width: 580px;
-      margin: 16px auto 0;
+      line-height: 0;
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
 
-    /* 紫ボタン：ドロップシャドウなし */
-    .btn-purple-link {
-      display: inline-block;
-      width: 170px;
-      padding: 10px 0;
-      background: var(--btn-purple);
-      color: #ffffff;
-      font-size: 1.05rem;
-      font-weight: 700;
-      text-align: center;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-      letter-spacing: 0.04em;
-    }
-
-    .btn-purple-link:hover {
-      background: var(--btn-purple-hover);
+    .img-link-btn:hover {
       transform: translateY(-2px);
-      color: #ffffff;
+      filter: brightness(1.08);
+      opacity: 1;
     }
 
-    /* ココナラボタン単体 */
-    .single-btn-wrap {
-      display: flex;
-      justify-content: center;
-      margin-top: 14px;
+    .img-link-btn img {
+      height: 44px;          /* 正方形アイコンも横長ロゴも高さを44pxに揃えて綺麗に整列 */
+      width: auto;
+      max-width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* ご依頼のココナラテキストリンク */
+    .commission-link {
+      color: var(--accent-green);
+      border-bottom: 1px solid var(--accent-green);
+      padding-bottom: 1px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .commission-link:hover {
+      opacity: 0.78;
+    }
+
+    .nowrap-inline {
+      display: inline-block;
     }
 
     /* フッター（index.htmlと同一構造） */
@@ -405,6 +1237,8 @@
       color: #e6e6fa;
       margin-bottom: 24px;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
       transition: opacity 0.2s, transform 0.2s;
     }
 
@@ -420,6 +1254,33 @@
     .footer-privacy a {
       color: #e6e6fa;
       text-decoration: underline;
+    }
+
+    /* タブレット以下：プレイヤーをビジュアル直下へアコーディオン展開 */
+    @media (max-width: 780px) {
+      .bgm-player-slot {
+        position: static;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 0 14px;
+        max-height: 0;
+        overflow: hidden;
+        transform: translateY(-8px) scale(1);
+        transition: max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.25s ease,
+                    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                    margin-top 0.3s ease,
+                    padding 0.3s ease,
+                    visibility 0.32s ease;
+      }
+
+      .bgm-player-slot.is-open {
+        max-height: 260px;
+        margin-top: 14px;
+        padding: 2px 14px 10px;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* スマホ表示 */
@@ -449,39 +1310,276 @@
         padding: 0 10px;
       }
       .site-board {
-        padding: 34px 18px 46px;
+        padding: 18px 0 64px; /* スマホ版も下余白を少し広げてバランス調整 */
       }
-      
-      .about-main-title { font-size: 1.75rem; margin-bottom: 28px; }
-      .profile-avatar-wrap { width: 120px; height: 120px; margin-bottom: 28px; }
-      
-      .about-label { font-size: 1.05rem; }
-      .about-label-sm { font-size: 0.95rem; }
-      .about-desc { font-size: 0.92rem; line-height: 1.7; }
-      
-      .about-sec.about-sec-compact {
+
+      .bg-wip-notice {
+        top: -4px;
+        left: 14px;
+        font-size: 0.72rem;
+        gap: 5px;
+      }
+
+      .bg-wip-notice svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .room-slash-frame {
+        aspect-ratio: 16 / 10;
+        padding: 8px 0;
+      }
+
+      .room-speaker-btn {
+        left: 4.5%;
+        bottom: 7.5%;
+        width: 29%;
+      }
+
+      .speaker-placeholder {
+        font-size: 0.72rem;
+        border-radius: 9px;
+      }
+
+      .room-chara-wrap {
+        right: -5.5%;
+        bottom: -8%;
+        width: 63%;
+        height: 118%;
+      }
+
+      .bgm-player {
+        padding: 10px 10px 12px;
+      }
+
+      .lcd-icon-box {
+        width: 38px;
+        height: 38px;
+      }
+
+      .lcd-title {
+        font-size: 0.94rem;
+      }
+
+      .lcd-artist {
+        font-size: 0.75rem;
+      }
+
+      .lcd-eq {
+        height: 30px;
+      }
+
+      .eq-col {
+        width: 6px;
+      }
+
+      /* スマホ版：音量バーを短めに抑え、4つのボタンを大きく押しやすく調整 */
+      .player-controls {
+        flex-wrap: nowrap;
+        gap: 7px;
+        margin-top: 11px;
+      }
+
+      .volume-box {
+        flex: 1 1 auto;
+        min-width: 84px;
+        height: 28px;
+        padding: 0 8px 0 6px;
+        gap: 5px;
+      }
+
+      .vol-mute-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .vol-track {
+        height: 9px;
+      }
+
+      .vol-thumb {
+        width: 14px;
+        height: 14px;
+      }
+
+      .transport-group {
+        gap: 5px;
+      }
+
+      .ctrl-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+      }
+
+      .ctrl-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .ctrl-btn.ctrl-play {
+        width: 46px;
+        height: 44px;
+        margin: -3px 0;
+        border-radius: 9px;
+      }
+
+      .ctrl-btn.ctrl-play svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .close-player-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        padding: 0;
+        gap: 0;
+      }
+
+      .close-player-btn .close-label {
+        display: none;
+      }
+
+      .close-player-btn .close-x-box {
+        width: auto;
+        height: auto;
+        border: none;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      /* スマホ版プロフィール：左バッジ＋右コンテンツの2カラムを維持 */
+      .profile-body {
+        padding: 28px 16px 0;
+      }
+
+      .about-main-title {
+        font-size: 1.72rem;
+        margin-bottom: 26px;
+      }
+
+      .profile-list {
+        gap: 24px;
+      }
+
+      .profile-row {
+        grid-template-columns: 78px 1fr;
+        align-items: start;
+        column-gap: 16px;
+        row-gap: 0;
+      }
+
+      .profile-row.row-sns {
+        align-items: center;
+      }
+
+      .profile-heading {
+        width: 78px;
+        min-width: 78px;
+        height: 30px;
+        padding: 0;
+        font-size: 0.86rem;
+        margin-top: 0;
+      }
+
+      .profile-content,
+      .profile-tools {
+        font-size: 0.87rem;
+        line-height: 1.72;
+        letter-spacing: 0.02em;
+      }
+
+      /* スマホ版：Nameの「トゥルー」を30pxバッジのど真ん中へ一致 */
+      .profile-name {
+        min-height: 30px;
+        margin-bottom: 3px;
+      }
+
+      /* スマホ版：Tools / ご依頼の1行目中心を30pxバッジのど真ん中へ一致 */
+      .profile-row.row-text .profile-content {
+        padding-top: calc((30px - 1.72em) / 2);
+      }
+
+      .sns-icon-row {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .img-link-btn img {
+        height: 38px;
+        border-radius: 7px;
+      }
+
+      .back-to-top {
+        font-size: 2.5rem;
         margin-bottom: 20px;
       }
+    }
 
-      .ai-warning-box {
-        font-size: 0.85rem;
-        padding: 14px 14px;
-        margin: 28px auto;
-      }
-      
-      .sns-btn-container {
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-      }
-      .btn-purple-link {
-        width: 100%;
-        max-width: 230px;
-        font-size: 0.98rem;
-        padding: 9px 0;
+    /* 極小幅スマホ（幅360px以下）向けの崩れ防止保険 */
+    @media (max-width: 360px) {
+      .player-controls {
+        gap: 5px;
       }
 
-      .back-to-top { font-size: 2.5rem; margin-bottom: 20px; }
+      .volume-box {
+        min-width: 72px;
+      }
+
+      .transport-group {
+        gap: 4px;
+      }
+
+      .ctrl-btn,
+      .close-player-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .ctrl-btn.ctrl-play {
+        width: 40px;
+        height: 38px;
+      }
+
+      .profile-body {
+        padding: 24px 12px 0;
+      }
+
+      .profile-row {
+        grid-template-columns: 70px 1fr;
+        column-gap: 12px;
+      }
+
+      .profile-heading {
+        width: 70px;
+        min-width: 70px;
+        font-size: 0.82rem;
+      }
+
+      .sns-icon-row {
+        gap: 6px;
+      }
+
+      .img-link-btn img {
+        height: 33px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room-chara-wrap,
+      .room-speaker-btn,
+      .speaker-ping,
+      .speaker-note,
+      .eq-bar,
+      .lcd-marquee-inner,
+      .room-steam-img,
+      .speaker-img-on-2 {
+        animation: none !important;
+      }
+      .room-steam-1 {
+        opacity: 0.65;
+      }
     }
   </style>
 </head>
@@ -496,7 +1594,7 @@
           <div class="site-subtitle">True's illustration site</div>
         </div>
         
-        <!-- PCナビ：MEMOをmemo.htmlへ接続 -->
+        <!-- PCナビ -->
         <nav class="pc-nav">
           <a href="index.html#original" class="nav-btn">ORIGINAL</a>
           <a href="index.html#fanart" class="nav-btn">FANART</a>
@@ -512,7 +1610,7 @@
       </div>
     </div>
 
-    <!-- スマホ用展開メニュー：MEMOをmemo.htmlへ接続 -->
+    <!-- スマホ用展開メニュー -->
     <nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
       <div class="mobile-menu-inner">
         <div class="mobile-menu-links">
@@ -530,77 +1628,258 @@
   <div class="main-wrapper">
     <article class="site-board">
 
-      <!-- 大見出し -->
-      <h1 class="about-main-title"><span class="accent">A</span>bout me</h1>
+      <!-- マイルーム風 3レイヤービジュアル ＋ BGMプレイヤー -->
+      <section class="room-hero-section" aria-label="マイルームビジュアルとBGMプレイヤー">
+        <!-- 背景画像（images/about_bg.webp）が配置されるまで左上に表示 -->
+        <div class="bg-wip-notice" id="bgWipNotice">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          <span>About me BG制作中</span>
+        </div>
 
-      <!-- 円形アイコン -->
-      <div class="profile-avatar-wrap">
-        <img src="images/profile.webp" alt="トゥルー アイコン" onerror="this.src='https://placehold.co/300x300/181822/ffffff?text=Profile'">
+        <div class="room-slash-frame">
+          <div class="room-scene">
+            <!-- レイヤー1：背景デスク画像（読み込めたら自動で制作中表記を非表示） -->
+            <img
+              src="images/about_bg.webp"
+              alt=""
+              class="room-bg-img"
+              onload="document.getElementById('bgWipNotice').style.display='none';"
+              onerror="this.style.display='none';"
+            >
+
+            <!-- レイヤー2：右キャラクタ（曲調で data-mood が切り替わって揺れ方が変化） -->
+            <div class="room-chara-wrap" id="roomChara" data-mood="idle">
+              <img
+                src="images/about_chara.webp"
+                alt="キャラクタイラスト"
+                class="room-chara-img"
+                onload="document.getElementById('charaPlaceholder').style.display='none';"
+                onerror="this.style.display='none';"
+              >
+              <!-- コーヒーカップのほわほわ湯気（同キャンバスサイズの透過WebPを2枚時間差でループ） -->
+              <img
+                src="images/about_steam.webp"
+                alt=""
+                class="room-steam-img room-steam-1"
+                aria-hidden="true"
+                onerror="this.style.display='none';"
+              >
+              <img
+                src="images/about_steam.webp"
+                alt=""
+                class="room-steam-img room-steam-2"
+                aria-hidden="true"
+                onerror="this.style.display='none';"
+              >
+              <div class="room-chara-placeholder" id="charaPlaceholder">
+                <span>右キャラ（仮）</span>
+                <span class="mood-chip" id="charaMoodChip">MODE: IDLE</span>
+              </div>
+            </div>
+
+            <!-- レイヤー3：左下スピーカーボタン（タップでBGMプレイヤー開閉） -->
+            <button
+              type="button"
+              class="room-speaker-btn"
+              id="speakerToggleBtn"
+              aria-expanded="false"
+              aria-controls="bgmPlayerSlot"
+              aria-label="BGMプレイヤーを開く"
+            >
+              <span class="speaker-ping" aria-hidden="true"></span>
+              <span class="speaker-notes" aria-hidden="true">
+                <span class="speaker-note">♪</span>
+                <span class="speaker-note">♫</span>
+              </span>
+              <!-- OFF時（停止中）：真っ暗画面 -->
+              <img
+                src="images/speaker_off.webp"
+                alt="スピーカー"
+                class="room-speaker-img speaker-img-off"
+                onload="document.getElementById('speakerPlaceholder').style.display='none';"
+                onerror="this.style.display='none';"
+              >
+              <!-- ON時（再生中）：01と02を2秒間隔で切り替え -->
+              <img
+                src="images/speaker_on_01.webp"
+                alt=""
+                class="room-speaker-img speaker-img-on-1"
+                aria-hidden="true"
+                onerror="this.style.display='none';"
+              >
+              <img
+                src="images/speaker_on_02.webp"
+                alt=""
+                class="room-speaker-img speaker-img-on-2"
+                aria-hidden="true"
+                onerror="this.style.display='none';"
+              >
+              <span class="speaker-placeholder" id="speakerPlaceholder">
+                <span>スピーカー<br>（仮）</span>
+                <span class="sp-sub">TAP ♪</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BGMプレイヤーUI（PC：左上ポップアップ / スマホ：斜め帯の下へ展開） -->
+        <div class="bgm-player-slot" id="bgmPlayerSlot" aria-hidden="true">
+          <div class="bgm-player" id="bgmPlayer">
+            <div class="player-lcd">
+              <div class="lcd-top-row">
+                <div class="lcd-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <ellipse cx="6.5" cy="17.8" rx="2.7" ry="2.1" transform="rotate(-12 6.5 17.8)"/>
+                    <rect x="7.7" y="6.4" width="1.7" height="11.4"/>
+                    <ellipse cx="16.8" cy="15.8" rx="2.7" ry="2.1" transform="rotate(-12 16.8 15.8)"/>
+                    <rect x="18.0" y="4.5" width="1.7" height="11.3"/>
+                    <polygon points="7.7,6.2 19.7,4.0 19.7,6.5 7.7,8.7"/>
+                  </svg>
+                </div>
+
+                <div class="lcd-meta">
+                  <div class="lcd-title" id="trackTitleBox">
+                    <span class="lcd-marquee-inner" id="trackTitle">FutureJuice</span>
+                  </div>
+                  <div class="lcd-artist" id="trackArtistBox">
+                    <span class="lcd-marquee-inner" id="trackArtist">♪ Music by ふぁいの音楽置き場/fai-musics</span>
+                  </div>
+                </div>
+
+                <!-- 8本ブロック型イコライザー -->
+                <div class="lcd-eq" aria-hidden="true">
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                  <div class="eq-col"><div class="eq-bar"></div></div>
+                </div>
+              </div>
+
+              <!-- シークバー -->
+              <div class="lcd-seek-wrap" id="seekBar" role="slider" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="lcd-seek-track">
+                  <div class="lcd-seek-fill" id="seekFill"></div>
+                  <div class="lcd-seek-thumb" id="seekThumb"></div>
+                </div>
+              </div>
+
+              <div class="lcd-time-row">
+                <span id="currentTimeLabel">0:00</span>
+                <span id="durationLabel">0:00</span>
+              </div>
+            </div>
+
+            <!-- 下段操作パネル -->
+            <div class="player-controls">
+              <div class="volume-box">
+                <button type="button" class="vol-mute-btn" id="muteBtn" aria-label="ミュート切替">
+                  <svg id="volIconOn" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                  </svg>
+                  <svg id="volIconOff" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                    <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+                  </svg>
+                </button>
+                <div class="vol-slider-wrap" id="volumeBar" role="slider" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" tabindex="0">
+                  <div class="vol-track">
+                    <div class="vol-fill" id="volFill"></div>
+                  </div>
+                  <div class="vol-thumb" id="volThumb"></div>
+                </div>
+              </div>
+
+              <div class="transport-group">
+                <button type="button" class="ctrl-btn" id="prevTrackBtn" aria-label="前の曲">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2.2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/>
+                  </svg>
+                </button>
+                <button type="button" class="ctrl-btn ctrl-play" id="playPauseBtn" aria-label="再生">
+                  <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v13.72L19 12 8 5.14z"/>
+                  </svg>
+                  <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                    <path d="M6 5h4.5v14H6V5zm7.5 0H18v14h-4.5V5z"/>
+                  </svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="nextTrackBtn" aria-label="次の曲">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.5-6L6 6v12zm9.8-12v12H18V6h-2.2z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" class="close-player-btn" id="closePlayerBtn" aria-label="プレイヤーを閉じる">
+                <span class="close-label">Close player</span>
+                <span class="close-x-box" aria-hidden="true">✕</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 音声本体：preload="none" でページ初期表示の重さをゼロに -->
+        <audio id="bgmAudio" preload="none"></audio>
+      </section>
+
+      <!-- プロフィールセクション（PC・スマホ共通2カラム） -->
+      <div class="profile-body">
+        <h1 class="about-main-title"><span class="accent">A</span>bout me</h1>
+
+        <div class="profile-list">
+          <section class="profile-row">
+            <div class="profile-heading heading-cyan">Name</div>
+            <div class="profile-content">
+              <div class="profile-name"><span>トゥルー</span></div>
+              <p>
+                和や人外が大好きなお絵描きする人。二次創作はDBメインに雑多。特にセル推し。<br>
+                創作ではファンシーでデザイン的なものを描くのが好き。
+              </p>
+            </div>
+          </section>
+
+          <section class="profile-row row-text">
+            <div class="profile-heading heading-cyan">Tools</div>
+            <div class="profile-content profile-tools">
+              <span>Windows 11 / CLIP STUDIO PAINT PRO / Photoshop 2026 / Maya 2027</span>
+            </div>
+          </section>
+
+          <!-- SNS：画像リンク -->
+          <section class="profile-row row-sns">
+            <div class="profile-heading heading-cyan">SNS</div>
+            <div class="sns-icon-row">
+              <!-- pixiv -->
+              <a href="https://www.pixiv.net/users/5920609" target="_blank" rel="noopener noreferrer" class="img-link-btn" aria-label="pixiv">
+                <img src="images/icon_pixiv.webp" alt="pixiv" loading="lazy" decoding="async" onerror="this.src='https://placehold.co/88x88/0096fa/ffffff?text=pixiv'">
+              </a>
+
+              <!-- Instagram -->
+              <a href="https://www.instagram.com/true_358/?hl=ja" target="_blank" rel="noopener noreferrer" class="img-link-btn" aria-label="Instagram">
+                <img src="images/icon_instagram.webp" alt="Instagram" loading="lazy" decoding="async" onerror="this.src='https://placehold.co/88x88/d6249f/ffffff?text=Insta'">
+              </a>
+
+              <!-- Xfolio -->
+              <a href="https://xfolio.jp/portfolio/true358" target="_blank" rel="noopener noreferrer" class="img-link-btn" aria-label="Xfolio">
+                <img src="images/icon_xfolio.webp" alt="Xfolio" loading="lazy" decoding="async" onerror="this.src='https://placehold.co/180x88/ffffff/1f2430?text=Xfolio'">
+              </a>
+            </div>
+          </section>
+
+          <!-- ご依頼：テキストリンク -->
+          <section class="profile-row row-text">
+            <div class="profile-heading">ご依頼</div>
+            <div class="profile-content">
+              <span>ご依頼は<a href="https://coconala.com/users/5474756" target="_blank" rel="noopener noreferrer" class="commission-link">ココナラ</a>で受け付けてます<span class="nowrap-inline">(現在は休止中です)。</span></span>
+            </div>
+          </section>
+        </div>
       </div>
-
-      <!-- 1. Name -->
-      <section class="about-sec about-sec-compact">
-        <div class="about-label">Name</div>
-        <div class="about-desc">トゥルー</div>
-      </section>
-
-      <!-- 2. 自己紹介文 -->
-      <section class="about-sec about-sec-compact">
-        <p class="about-desc">
-          和や人外が大好きなお絵描きする人。<br>
-          版権はDB/刀/アンテ/メインに雑多。<br>
-          創作ではファンシーでデザイン的なものを描くのが好き。
-        </p>
-      </section>
-
-      <!-- 3. Like -->
-      <section class="about-sec about-sec-compact">
-        <div class="about-label">Like</div>
-        <div class="about-desc about-desc-sub">
-          <span class="square-bullet"></span>ドラゴンボール/セル<br>
-          <span class="square-bullet"></span>刀剣乱舞/長曽祢虎徹/日本号<br>
-          <span class="square-bullet"></span>Undertale/メタトン<br>
-          和風/人外/ケモノ/獣人, etc.
-        </div>
-      </section>
-
-      <!-- 4. 作業環境/使用ソフト -->
-      <section class="about-sec">
-        <div class="about-label about-label-sm">作業環境/使用ソフト</div>
-        <div class="about-desc about-desc-sub">
-          Windows 11<br>
-          CLIP STUDIO PAINT PRO / Photoshop 2026
-        </div>
-      </section>
-
-      <!-- 5. AI学習禁止文（実線枠） -->
-      <div class="ai-warning-box">
-        ※当サイトの作品のAI学習を禁止いたします。<br>
-        AIを使用したご利用はご遠慮下さい。
-      </div>
-
-      <!-- 6. SNSリンク群 -->
-      <section class="about-sec">
-        <div class="about-label">SNS</div>
-        <div class="sns-btn-container">
-          <a href="https://www.pixiv.net/users/5920609" target="_blank" rel="noopener noreferrer" class="btn-purple-link">pixiv</a>
-          <a href="https://www.instagram.com/true_358/?hl=ja" target="_blank" rel="noopener noreferrer" class="btn-purple-link">Instagram</a>
-          <a href="https://xfolio.jp/portfolio/true358" target="_blank" rel="noopener noreferrer" class="btn-purple-link">Xfolio</a>
-          <a href="https://crepu.net/user/true_358#1" target="_blank" rel="noopener noreferrer" class="btn-purple-link">くるっぷ</a>
-        </div>
-      </section>
-
-      <!-- 7. 制作依頼 -->
-      <section class="about-sec" style="margin-top: 44px;">
-        <div class="about-label about-label-sm">制作依頼</div>
-        <p class="about-desc" style="margin-bottom: 14px;">
-          アイコン、イラスト等のリクエスト受け付けてます。<br>
-          ご相談のみも可能です。
-        </p>
-        <div class="single-btn-wrap">
-          <a href="https://coconala.com/users/5474756" target="_blank" rel="noopener noreferrer" class="btn-purple-link">ココナラ</a>
-        </div>
-      </section>
 
     </article>
   </div>
@@ -616,6 +1895,9 @@
 
   <!-- スクリプト -->
   <script>
+    /* ============================================================
+       1. スマホ用ハンバーガーメニュー
+       ============================================================ */
     const siteHeader = document.getElementById('siteHeader');
     const toggleBtn = document.getElementById('menuToggle');
     const mobileMenu = document.getElementById('mobileMenu');
@@ -639,12 +1921,378 @@
       });
     });
 
-    // ヘッダーの外側をタップしたらメニューを閉じる
     document.addEventListener('click', (e) => {
       if (mobileMenu.classList.contains('active') && !siteHeader.contains(e.target)) {
         closeMobileMenu();
       }
     });
+
+    /* ============================================================
+       2. BGMプレイリスト（全7曲）＆ キャラクタ揺れ連動プレイヤー
+       ============================================================ */
+    const PLAYLIST = [
+      {
+        title: 'FutureJuice',
+        artist: '♪ Music by ふぁいの音楽置き場/fai-musics',
+        src: 'audio/track01.mp3',
+        mood: 'chill'
+      },
+      {
+        title: 'The Dawning',
+        artist: '♪ Music by nm free music',
+        src: 'audio/track02.mp3',
+        mood: 'upbeat'
+      },
+      {
+        title: 'グッバイワールド',
+        artist: '♪ Music by nm free music',
+        src: 'audio/track03.mp3',
+        mood: 'upbeat'
+      },
+      {
+        title: '廻る世界とファンタズマ',
+        artist: '♪ Music by nm free music',
+        src: 'audio/track04.mp3',
+        mood: 'chill'
+      },
+      {
+        title: 'インソムニア',
+        artist: '♪ Music by nm free music',
+        src: 'audio/track05.mp3',
+        mood: 'upbeat'
+      },
+      {
+        title: 'プラネタリウム',
+        artist: '♪ Music by nm free music',
+        src: 'audio/track06.mp3',
+        mood: 'chill'
+      },
+      {
+        title: '星の降る夜',
+        artist: '♪ Music by ふぁいの音楽置き場/fai-musics',
+        src: 'audio/track07.mp3',
+        mood: 'calm'
+      }
+    ];
+
+    const DEFAULT_VOLUME = 0.25;  // 鼓膜に優しい初期音量（25%）
+    const FADE_IN_MS = 500;       // 再生開始時のふわっとフェードイン（0.5秒）
+
+    const audio = document.getElementById('bgmAudio');
+    const speakerBtn = document.getElementById('speakerToggleBtn');
+    const playerSlot = document.getElementById('bgmPlayerSlot');
+    const playerEl = document.getElementById('bgmPlayer');
+    const closePlayerBtn = document.getElementById('closePlayerBtn');
+    const roomChara = document.getElementById('roomChara');
+    const charaMoodChip = document.getElementById('charaMoodChip');
+
+    const trackTitleBox = document.getElementById('trackTitleBox');
+    const trackTitleEl = document.getElementById('trackTitle');
+    const trackArtistBox = document.getElementById('trackArtistBox');
+    const trackArtistEl = document.getElementById('trackArtist');
+    const currentTimeEl = document.getElementById('currentTimeLabel');
+    const durationEl = document.getElementById('durationLabel');
+
+    const seekBar = document.getElementById('seekBar');
+    const seekFill = document.getElementById('seekFill');
+    const seekThumb = document.getElementById('seekThumb');
+
+    const volumeBar = document.getElementById('volumeBar');
+    const volFill = document.getElementById('volFill');
+    const volThumb = document.getElementById('volThumb');
+    const muteBtn = document.getElementById('muteBtn');
+    const volIconOn = document.getElementById('volIconOn');
+    const volIconOff = document.getElementById('volIconOff');
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const prevTrackBtn = document.getElementById('prevTrackBtn');
+    const nextTrackBtn = document.getElementById('nextTrackBtn');
+
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let currentVolume = DEFAULT_VOLUME;
+    let lastNonZeroVolume = DEFAULT_VOLUME;
+    let fadeTimerId = null;
+    let playRequestId = 0;
+
+    /* はみ出した曲名・クレジットだけ自動で往復スクロールさせる */
+    function updateMarquee(boxEl, innerEl) {
+      innerEl.classList.remove('is-scrolling');
+      innerEl.style.removeProperty('--marquee-shift');
+      innerEl.style.removeProperty('--marquee-duration');
+
+      const overflow = innerEl.scrollWidth - boxEl.clientWidth;
+      if (overflow > 4) {
+        const shift = -(overflow + 8);
+        const durationSec = Math.min(Math.max(overflow / 18 + 5.5, 7), 14);
+        innerEl.style.setProperty('--marquee-shift', `${shift}px`);
+        innerEl.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
+        void innerEl.offsetWidth;
+        innerEl.classList.add('is-scrolling');
+      }
+    }
+
+    function refreshAllMarquees() {
+      requestAnimationFrame(() => {
+        updateMarquee(trackTitleBox, trackTitleEl);
+        updateMarquee(trackArtistBox, trackArtistEl);
+      });
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateProgressUI(currentSec, totalSec) {
+      const ratio = totalSec > 0 ? Math.min(Math.max(currentSec / totalSec, 0), 1) : 0;
+      const pct = `${ratio * 100}%`;
+      seekFill.style.width = pct;
+      seekThumb.style.left = pct;
+      seekBar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+      currentTimeEl.textContent = formatTime(currentSec);
+      durationEl.textContent = formatTime(totalSec);
+    }
+
+    function updateVolumeUI(vol) {
+      const clamped = Math.min(Math.max(vol, 0), 1);
+      const pct = `${clamped * 100}%`;
+      volFill.style.width = pct;
+      volThumb.style.left = pct;
+      volumeBar.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+      const muted = clamped === 0;
+      volIconOn.style.display = muted ? 'none' : 'block';
+      volIconOff.style.display = muted ? 'block' : 'none';
+    }
+
+    function cancelFade() {
+      if (fadeTimerId !== null) {
+        clearInterval(fadeTimerId);
+        fadeTimerId = null;
+      }
+    }
+
+    /* 裏タブ・別ウィンドウ作業中でも絶対に音量0で止まらないフェードイン */
+    function fadeInAudio(targetVol, durationMs) {
+      cancelFade();
+      if (targetVol <= 0) {
+        audio.volume = 0;
+        return;
+      }
+      if (document.hidden) {
+        audio.volume = targetVol;
+        return;
+      }
+      const startTime = performance.now();
+      audio.volume = 0;
+      fadeTimerId = setInterval(() => {
+        if (!isPlaying || audio.paused) {
+          cancelFade();
+          return;
+        }
+        const progress = Math.min((performance.now() - startTime) / durationMs, 1);
+        audio.volume = targetVol * progress;
+        if (progress >= 1) {
+          audio.volume = targetVol;
+          cancelFade();
+        }
+      }, 30);
+    }
+
+    /* フェード途中で別タブへ移った場合も即座に目標音量まで戻す保険 */
+    document.addEventListener('visibilitychange', () => {
+      if (isPlaying && !audio.paused && fadeTimerId !== null) {
+        cancelFade();
+        audio.volume = currentVolume;
+      }
+    });
+
+    function syncVisualState() {
+      const track = PLAYLIST[currentTrackIndex];
+      playerEl.classList.toggle('is-playing', isPlaying);
+      speakerBtn.classList.toggle('is-playing', isPlaying);
+      playIcon.style.display = isPlaying ? 'none' : 'block';
+      pauseIcon.style.display = isPlaying ? 'block' : 'none';
+      playPauseBtn.setAttribute('aria-label', isPlaying ? '一時停止' : '再生');
+
+      const activeMood = isPlaying ? track.mood : 'idle';
+      roomChara.setAttribute('data-mood', activeMood);
+      if (charaMoodChip) {
+        charaMoodChip.textContent = `MODE: ${activeMood.toUpperCase()}`;
+      }
+    }
+
+    function loadTrack(index) {
+      playRequestId++;
+      currentTrackIndex = (index + PLAYLIST.length) % PLAYLIST.length;
+      const track = PLAYLIST[currentTrackIndex];
+      cancelFade();
+
+      trackTitleEl.textContent = track.title;
+      trackArtistEl.textContent = track.artist;
+      updateProgressUI(0, 0);
+
+      audio.pause();
+      audio.src = track.src;
+      audio.load();
+      syncVisualState();
+      refreshAllMarquees();
+    }
+
+    async function playCurrentTrack() {
+      const requestId = ++playRequestId;
+      cancelFade();
+      audio.volume = document.hidden ? currentVolume : 0;
+
+      try {
+        await audio.play();
+        if (requestId !== playRequestId) return;
+
+        isPlaying = true;
+        if (document.hidden) {
+          audio.volume = currentVolume;
+        } else {
+          fadeInAudio(currentVolume, FADE_IN_MS);
+        }
+        syncVisualState();
+      } catch (err) {
+        // 連続切り替えによる正常な中断は無視
+        if (requestId !== playRequestId || err.name === 'AbortError') return;
+
+        console.warn('BGM再生エラー:', err);
+        isPlaying = false;
+        audio.volume = currentVolume;
+        syncVisualState();
+      }
+    }
+
+    function pauseCurrentTrack() {
+      playRequestId++;
+      cancelFade();
+      isPlaying = false;
+      audio.pause();
+      syncVisualState();
+    }
+
+    function changeTrack(step, autoPlay) {
+      const shouldPlay = autoPlay ?? isPlaying;
+      loadTrack(currentTrackIndex + step);
+      if (shouldPlay) {
+        playCurrentTrack();
+      }
+    }
+
+    function setPlayerOpen(open) {
+      playerSlot.classList.toggle('is-open', open);
+      playerSlot.setAttribute('aria-hidden', String(!open));
+      speakerBtn.classList.toggle('is-open', open);
+      speakerBtn.setAttribute('aria-expanded', String(open));
+      speakerBtn.setAttribute('aria-label', open ? 'BGMプレイヤーを閉じる' : 'BGMプレイヤーを開く');
+      if (open) {
+        refreshAllMarquees();
+      }
+    }
+
+    speakerBtn.addEventListener('click', () => {
+      const willOpen = !playerSlot.classList.contains('is-open');
+      setPlayerOpen(willOpen);
+    });
+
+    closePlayerBtn.addEventListener('click', () => {
+      setPlayerOpen(false);
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        pauseCurrentTrack();
+      } else {
+        playCurrentTrack();
+      }
+    });
+
+    prevTrackBtn.addEventListener('click', () => changeTrack(-1));
+    nextTrackBtn.addEventListener('click', () => changeTrack(1));
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audio.duration)) {
+        updateProgressUI(audio.currentTime, audio.duration);
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (Number.isFinite(audio.duration)) {
+        updateProgressUI(audio.currentTime, audio.duration);
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      changeTrack(1, true);
+    });
+
+    function seekByClientX(clientX) {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const rect = seekBar.getBoundingClientRect();
+      const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+      audio.currentTime = audio.duration * ratio;
+      updateProgressUI(audio.currentTime, audio.duration);
+    }
+
+    let isSeeking = false;
+    seekBar.addEventListener('pointerdown', (e) => {
+      isSeeking = true;
+      seekBar.setPointerCapture(e.pointerId);
+      seekByClientX(e.clientX);
+    });
+    seekBar.addEventListener('pointermove', (e) => {
+      if (isSeeking) seekByClientX(e.clientX);
+    });
+    seekBar.addEventListener('pointerup', () => { isSeeking = false; });
+    seekBar.addEventListener('pointercancel', () => { isSeeking = false; });
+
+    function setVolume(vol) {
+      cancelFade();
+      currentVolume = Math.min(Math.max(vol, 0), 1);
+      if (currentVolume > 0) lastNonZeroVolume = currentVolume;
+      audio.volume = currentVolume;
+      updateVolumeUI(currentVolume);
+    }
+
+    function volumeByClientX(clientX) {
+      const rect = volumeBar.getBoundingClientRect();
+      const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+      setVolume(ratio);
+    }
+
+    let isDraggingVol = false;
+    volumeBar.addEventListener('pointerdown', (e) => {
+      isDraggingVol = true;
+      volumeBar.setPointerCapture(e.pointerId);
+      volumeByClientX(e.clientX);
+    });
+    volumeBar.addEventListener('pointermove', (e) => {
+      if (isDraggingVol) volumeByClientX(e.clientX);
+    });
+    volumeBar.addEventListener('pointerup', () => { isDraggingVol = false; });
+    volumeBar.addEventListener('pointercancel', () => { isDraggingVol = false; });
+
+    muteBtn.addEventListener('click', () => {
+      if (currentVolume > 0) {
+        setVolume(0);
+      } else {
+        setVolume(lastNonZeroVolume || DEFAULT_VOLUME);
+      }
+    });
+
+    window.addEventListener('resize', refreshAllMarquees, { passive: true });
+
+    /* 初期化 */
+    updateVolumeUI(DEFAULT_VOLUME);
+    loadTrack(0);
   </script>
 
   <!-- タップエフェクト用外部JS -->

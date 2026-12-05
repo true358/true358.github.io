@@ -224,6 +224,7 @@
       gap: 10px;
     }
 
+    /* 選択時に横幅が変わって改行されないよう、text-shadowで擬似太字にする */
     .pill-btn {
       background: #1a1a24;
       color: var(--text-main);
@@ -231,8 +232,10 @@
       border-radius: 9999px;
       padding: 4px 16px;
       font-size: 0.88rem;
+      font-weight: 400;
+      white-space: nowrap;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .pill-btn:hover,
@@ -240,7 +243,7 @@
       background: var(--accent-green);
       border-color: var(--accent-green);
       color: #000;
-      font-weight: 700;
+      text-shadow: 0.35px 0 0 currentColor, -0.35px 0 0 currentColor;
     }
 
     .filter-status-bar {
