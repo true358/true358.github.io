@@ -416,36 +416,6 @@
       }
     }
 
-    .room-chara-placeholder {
-      width: 80%;
-      height: 74%;
-      margin-bottom: 10%;
-      border-radius: 16px;
-      border: 2px dashed rgba(210, 248, 61, 0.55);
-      background: rgba(17, 17, 25, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--accent-green);
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: center;
-      padding: 12px;
-      box-shadow: 0 8px 20px rgba(8, 18, 46, 0.48);
-    }
-
-    .room-chara-placeholder .mood-chip {
-      font-size: 0.76rem;
-      color: #0b1920;
-      background: #44c4d8;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
     /* --- キャラクタのモーション定義（曲調別） --- */
     .room-chara-wrap[data-mood="idle"] {
       animation: charaIdle 4.6s ease-in-out infinite;
@@ -622,39 +592,6 @@
       0%   { opacity: 0; }
       50%  { opacity: 1; }
       100% { opacity: 1; }
-    }
-
-    .speaker-placeholder {
-      width: 100%;
-      height: 100%;
-      border-radius: 12px;
-      background: rgba(13, 18, 24, 0.92);
-      border: 2px solid var(--accent-green);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      line-height: 1.35;
-      text-align: center;
-      padding: 6px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .room-speaker-btn.is-playing .speaker-placeholder {
-      border-color: #44c4d8;
-      box-shadow: 0 0 14px rgba(68, 196, 216, 0.55);
-    }
-
-    .speaker-placeholder .sp-sub {
-      font-size: 0.72rem;
-      color: var(--accent-green);
-      font-weight: 700;
-      margin-top: 2px;
     }
 
     /* ============================================================
@@ -1316,8 +1253,9 @@
         padding: 18px 0 64px; /* スマホ版も下余白を少し広げてバランス調整 */
       }
 
+      /* 黒い隙間内の中央に来るよう位置調整 */
       .bg-wip-notice {
-        top: -4px;
+        top: -10px;
         left: 14px;
         font-size: 0.72rem;
         gap: 5px;
@@ -1341,11 +1279,6 @@
         left: 4.5%;
         bottom: 7.5%;
         width: 29%;
-      }
-
-      .speaker-placeholder {
-        font-size: 0.72rem;
-        border-radius: 9px;
       }
 
       .room-chara-wrap {
@@ -1380,65 +1313,90 @@
         width: 6px;
       }
 
-      /* スマホ版：音量バーを短めに抑え、4つのボタンを大きく押しやすく調整 */
+      /* スマホ版：音量バーを非表示にし、ミュート・操作・閉じるの5ボタンをシンメトリー配置 */
       .player-controls {
         flex-wrap: nowrap;
-        gap: 7px;
+        justify-content: space-between;
+        gap: 8px;
         margin-top: 11px;
       }
 
+      .vol-slider-wrap {
+        display: none;
+      }
+
       .volume-box {
-        flex: 1 1 auto;
-        min-width: 84px;
-        height: 28px;
-        padding: 0 8px 0 6px;
-        gap: 5px;
+        flex: 0 0 auto;
+        min-width: 0;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        gap: 0;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #eef3f7 0%, #c8d2dc 100%);
+        border: 1.5px solid #606e7c;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.92),
+          0 1px 2px rgba(0, 0, 0, 0.25);
+        justify-content: center;
+        transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+      }
+
+      .volume-box:active {
+        transform: translateY(1px);
+        box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+      }
+
+      .volume-box.is-muted {
+        background: linear-gradient(180deg, #d6dfe8 0%, #b4c0cc 100%);
+      }
+
+      .vol-mute-btn {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        color: #36404a;
+      }
+
+      .vol-mute-btn:hover {
+        opacity: 1;
       }
 
       .vol-mute-btn svg {
-        width: 16px;
-        height: 16px;
-      }
-
-      .vol-track {
-        height: 9px;
-      }
-
-      .vol-thumb {
-        width: 14px;
-        height: 14px;
+        width: 20px;
+        height: 20px;
       }
 
       .transport-group {
-        gap: 5px;
+        gap: 8px;
       }
 
       .ctrl-btn {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         border-radius: 8px;
       }
 
       .ctrl-btn svg {
-        width: 17px;
-        height: 17px;
+        width: 18px;
+        height: 18px;
       }
 
       .ctrl-btn.ctrl-play {
-        width: 46px;
-        height: 44px;
+        width: 52px;
+        height: 46px;
         margin: -3px 0;
         border-radius: 9px;
       }
 
       .ctrl-btn.ctrl-play svg {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
       }
 
       .close-player-btn {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         border-radius: 8px;
         padding: 0;
         gap: 0;
@@ -1527,26 +1485,23 @@
     /* 極小幅スマホ（幅360px以下）向けの崩れ防止保険 */
     @media (max-width: 360px) {
       .player-controls {
-        gap: 5px;
-      }
-
-      .volume-box {
-        min-width: 72px;
+        gap: 6px;
       }
 
       .transport-group {
-        gap: 4px;
+        gap: 6px;
       }
 
+      .volume-box,
       .ctrl-btn,
       .close-player-btn {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
       }
 
       .ctrl-btn.ctrl-play {
-        width: 40px;
-        height: 38px;
+        width: 46px;
+        height: 40px;
       }
 
       .profile-body {
@@ -1662,7 +1617,6 @@
                 src="images/about_chara.webp"
                 alt="キャラクタイラスト"
                 class="room-chara-img"
-                onload="document.getElementById('charaPlaceholder').style.display='none';"
                 onerror="this.style.display='none';"
               >
               <!-- コーヒーカップのほわほわ湯気（同キャンバスサイズの透過WebPを2枚時間差でループ） -->
@@ -1680,10 +1634,6 @@
                 aria-hidden="true"
                 onerror="this.style.display='none';"
               >
-              <div class="room-chara-placeholder" id="charaPlaceholder">
-                <span>右キャラ（仮）</span>
-                <span class="mood-chip" id="charaMoodChip">MODE: IDLE</span>
-              </div>
             </div>
 
             <!-- レイヤー3：左下スピーカーボタン（タップでBGMプレイヤー開閉） -->
@@ -1705,7 +1655,6 @@
                 src="images/speaker_off.webp"
                 alt="スピーカー"
                 class="room-speaker-img speaker-img-off"
-                onload="document.getElementById('speakerPlaceholder').style.display='none';"
                 onerror="this.style.display='none';"
               >
               <!-- ON時（再生中）：01と02を1秒間隔で切り替え -->
@@ -1723,10 +1672,6 @@
                 aria-hidden="true"
                 onerror="this.style.display='none';"
               >
-              <span class="speaker-placeholder" id="speakerPlaceholder">
-                <span>スピーカー<br>（仮）</span>
-                <span class="sp-sub">TAP ♪</span>
-              </span>
             </button>
           </div>
         </div>
@@ -1784,8 +1729,8 @@
 
             <!-- 下段操作パネル -->
             <div class="player-controls">
-              <div class="volume-box">
-                <button type="button" class="vol-mute-btn" id="muteBtn" aria-label="ミュート切替">
+              <div class="volume-box" id="volumeBox">
+                <button type="button" class="vol-mute-btn" id="muteBtn" aria-label="ミュート切替" aria-pressed="false">
                   <svg id="volIconOn" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
                   </svg>
@@ -1991,7 +1936,6 @@
     const playerEl = document.getElementById('bgmPlayer');
     const closePlayerBtn = document.getElementById('closePlayerBtn');
     const roomChara = document.getElementById('roomChara');
-    const charaMoodChip = document.getElementById('charaMoodChip');
 
     const trackTitleBox = document.getElementById('trackTitleBox');
     const trackTitleEl = document.getElementById('trackTitle');
@@ -2004,6 +1948,7 @@
     const seekFill = document.getElementById('seekFill');
     const seekThumb = document.getElementById('seekThumb');
 
+    const volumeBox = document.getElementById('volumeBox');
     const volumeBar = document.getElementById('volumeBar');
     const volFill = document.getElementById('volFill');
     const volThumb = document.getElementById('volThumb');
@@ -2019,6 +1964,7 @@
 
     let currentTrackIndex = 0;
     let isPlaying = false;
+    let isMuted = false;
     let currentVolume = DEFAULT_VOLUME;
     let lastNonZeroVolume = DEFAULT_VOLUME;
     let fadeTimerId = null;
@@ -2066,13 +2012,16 @@
       durationEl.textContent = formatTime(totalSec);
     }
 
-    function updateVolumeUI(vol) {
-      const clamped = Math.min(Math.max(vol, 0), 1);
-      const pct = `${clamped * 100}%`;
+    function updateVolumeUI() {
+      const muted = isMuted || currentVolume === 0;
+      const displayVol = muted ? 0 : Math.min(Math.max(currentVolume, 0), 1);
+      const pct = `${displayVol * 100}%`;
       volFill.style.width = pct;
       volThumb.style.left = pct;
-      volumeBar.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
-      const muted = clamped === 0;
+      volumeBar.setAttribute('aria-valuenow', String(Math.round(displayVol * 100)));
+      volumeBox.classList.toggle('is-muted', muted);
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.setAttribute('aria-label', muted ? 'ミュート解除' : 'ミュート');
       volIconOn.style.display = muted ? 'none' : 'block';
       volIconOff.style.display = muted ? 'block' : 'none';
     }
@@ -2087,7 +2036,7 @@
     /* 裏タブ・別ウィンドウ作業中でも絶対に音量0で止まらないフェードイン */
     function fadeInAudio(targetVol, durationMs) {
       cancelFade();
-      if (targetVol <= 0) {
+      if (isMuted || targetVol <= 0) {
         audio.volume = 0;
         return;
       }
@@ -2098,7 +2047,7 @@
       const startTime = performance.now();
       audio.volume = 0;
       fadeTimerId = setInterval(() => {
-        if (!isPlaying || audio.paused) {
+        if (!isPlaying || audio.paused || isMuted) {
           cancelFade();
           return;
         }
@@ -2115,7 +2064,7 @@
     document.addEventListener('visibilitychange', () => {
       if (isPlaying && !audio.paused && fadeTimerId !== null) {
         cancelFade();
-        audio.volume = currentVolume;
+        audio.volume = isMuted ? 0 : currentVolume;
       }
     });
 
@@ -2129,9 +2078,6 @@
 
       const activeMood = isPlaying ? track.mood : 'idle';
       roomChara.setAttribute('data-mood', activeMood);
-      if (charaMoodChip) {
-        charaMoodChip.textContent = `MODE: ${activeMood.toUpperCase()}`;
-      }
     }
 
     function loadTrack(index) {
@@ -2146,6 +2092,7 @@
 
       audio.pause();
       audio.src = track.src;
+      audio.muted = isMuted;
       audio.load();
       syncVisualState();
       refreshAllMarquees();
@@ -2154,14 +2101,18 @@
     async function playCurrentTrack() {
       const requestId = ++playRequestId;
       cancelFade();
-      audio.volume = document.hidden ? currentVolume : 0;
+      audio.muted = isMuted;
+      audio.volume = (isMuted || document.hidden) ? (isMuted ? 0 : currentVolume) : 0;
 
       try {
         await audio.play();
         if (requestId !== playRequestId) return;
 
         isPlaying = true;
-        if (document.hidden) {
+        if (isMuted) {
+          audio.muted = true;
+          audio.volume = 0;
+        } else if (document.hidden) {
           audio.volume = currentVolume;
         } else {
           fadeInAudio(currentVolume, FADE_IN_MS);
@@ -2173,7 +2124,7 @@
 
         console.warn('BGM再生エラー:', err);
         isPlaying = false;
-        audio.volume = currentVolume;
+        audio.volume = isMuted ? 0 : currentVolume;
         syncVisualState();
       }
     }
@@ -2264,9 +2215,11 @@
     function setVolume(vol) {
       cancelFade();
       currentVolume = Math.min(Math.max(vol, 0), 1);
+      isMuted = currentVolume === 0;
       if (currentVolume > 0) lastNonZeroVolume = currentVolume;
+      audio.muted = isMuted;
       audio.volume = currentVolume;
-      updateVolumeUI(currentVolume);
+      updateVolumeUI();
     }
 
     function volumeByClientX(clientX) {
@@ -2287,18 +2240,28 @@
     volumeBar.addEventListener('pointerup', () => { isDraggingVol = false; });
     volumeBar.addEventListener('pointercancel', () => { isDraggingVol = false; });
 
+    /* iOS実機でも確実に効くミュート切替 */
     muteBtn.addEventListener('click', () => {
-      if (currentVolume > 0) {
-        setVolume(0);
+      cancelFade();
+      if (!isMuted && currentVolume > 0) {
+        isMuted = true;
+        audio.muted = true;
+        audio.volume = 0;
       } else {
-        setVolume(lastNonZeroVolume || DEFAULT_VOLUME);
+        isMuted = false;
+        if (currentVolume === 0) {
+          currentVolume = lastNonZeroVolume || DEFAULT_VOLUME;
+        }
+        audio.muted = false;
+        audio.volume = currentVolume;
       }
+      updateVolumeUI();
     });
 
     window.addEventListener('resize', refreshAllMarquees, { passive: true });
 
     /* 初期化 */
-    updateVolumeUI(DEFAULT_VOLUME);
+    updateVolumeUI();
     loadTrack(0);
   </script>
 
