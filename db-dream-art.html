@@ -296,6 +296,25 @@
       opacity: 1;
     }
 
+    /* DB夢絵下のPrivatter+案内テキスト */
+    .dream-novel-note {
+      margin-top: 22px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: var(--text-sub);
+    }
+
+    .dream-novel-note a {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dream-novel-note a:hover {
+      opacity: 0.78;
+    }
+
     /* フッター */
     footer {
       text-align: center;
@@ -496,6 +515,11 @@
         font-size: 0.74rem;
         padding: 4px;
       }
+      .dream-novel-note {
+        margin-top: 18px;
+        font-size: 0.86rem;
+        letter-spacing: 0.02em;
+      }
 
       .back-to-top { font-size: 2.5rem; margin-bottom: 20px; }
       .footer-nav { flex-direction: column; align-items: center; gap: 10px; }
@@ -575,6 +599,10 @@
           </div>
 
         </div>
+
+        <p class="dream-novel-note">
+          夢小説は<a href="https://privatter.me/user/true368" target="_blank" rel="noopener noreferrer">Privatter+</a>にまとめてあります(申請制)。
+        </p>
       </section>
 
     </article>
