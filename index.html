@@ -1528,7 +1528,7 @@
       <div class="section-divider"></div>
 
       <!-- Fanart -->
-      <section id="fanart" class="scroll-fade">
+      <section id="fanart">
         <h2 class="section-title"><span class="accent">F</span>anart</h2>
         <div class="section-sub">←新 旧→</div>
         <div class="gallery-grid">
@@ -1693,6 +1693,69 @@
       }
     } else {
       revealHeroSequence();
+    }
+
+    // アンカーリンクのズレ補正（translateY演出中・表示前でも最終座標へピタッと移動）
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function getLayoutTop(el) {
+      let totalTranslateY = 0;
+      let node = el;
+      while (node && node !== document.documentElement) {
+        const transform = window.getComputedStyle(node).transform;
+        if (transform && transform !== 'none') {
+          if (typeof DOMMatrixReadOnly !== 'undefined') {
+            totalTranslateY += new DOMMatrixReadOnly(transform).m42;
+          } else {
+            const match = transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,[^,]+,\s*([^)]+)\)/);
+            if (match) totalTranslateY += parseFloat(match[1]) || 0;
+          }
+        }
+        node = node.parentElement;
+      }
+      return el.getBoundingClientRect().top + window.scrollY - totalTranslateY;
+    }
+
+    function scrollToHashTarget(target, behavior) {
+      if (!target) return;
+      const scrollMarginTop = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 110;
+      const targetTop = Math.max(0, getLayoutTop(target) - scrollMarginTop);
+      const scrollBehavior = prefersReducedMotion.matches ? 'auto' : behavior;
+      window.scrollTo({ top: targetTop, behavior: scrollBehavior });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      const targetId = href.slice(1);
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        scrollToHashTarget(target, 'smooth');
+        if (window.location.hash !== href) {
+          history.pushState(null, '', href);
+        }
+      });
+    });
+
+    // 別ページから index.html#fanart 等で直接遷移してきた場合も初期位置を補正
+    if (window.location.hash && window.location.hash.length > 1) {
+      const initialTarget = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (initialTarget) {
+        let userInteracted = false;
+        const markInteracted = () => { userInteracted = true; };
+        window.addEventListener('wheel', markInteracted, { once: true, passive: true });
+        window.addEventListener('touchstart', markInteracted, { once: true, passive: true });
+
+        requestAnimationFrame(() => {
+          if (!userInteracted) scrollToHashTarget(initialTarget, 'auto');
+        });
+        window.addEventListener('load', () => {
+          if (!userInteracted) scrollToHashTarget(initialTarget, 'auto');
+        }, { once: true });
+      }
     }
 
     // PCサイド装飾：スクロール進捗バー ＆ 右サイドナビ現在地追従
